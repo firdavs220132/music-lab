@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Improved
+- Persistent collections: added export/import functionality to backup and restore liked songs, playlists, and listening history as JSON files
+- Persistent collections: added storage usage indicator showing how much localStorage space is used
+- Typed music catalog: added genre, mood, and sort filter types (`AudiusGenre`, `AudiusMood`, `SearchFilters`) for more precise audio search
+- Typed music catalog: `audio.search` and `audio.trending` now accept genre, mood, and sort parameters
+- API documentation: added search filters reference table for v0.2.0 filter options
+- API documentation: added error codes reference with HTTP status meanings and recommended actions
+- API documentation: added rate limiting details per provider (MusicBrainz, Audius, Cover Art Archive)
+
 ## [0.1.0] - 2026-11-24
 
 ### Added
@@ -23,5 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Branch protection rules on main
 - Unit tests and Playwright E2E tests
 
-[Unreleased]: https://github.com/firdavs220132/music-lab/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/firdavs220132/music-lab/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/firdavs220132/music-lab/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/firdavs220132/music-lab/releases/tag/v0.1.0
