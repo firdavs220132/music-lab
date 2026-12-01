@@ -22,3 +22,43 @@ export const formatTime = (seconds: number) => {
 export function readSaved<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T, validate: (value: unknown) => value is T): T {
   try { const value: unknown = JSON.parse(storage.getItem(key) ?? 'null'); return validate(value) ? value : fallback } catch { return fallback }
 }
+
+export interface CollectionExport {
+  version: string
+  exportedAt: string
+  likes: string[]
+  tracks: Track[]
+  playlists: Playlist[]
+  history: Track[]
+}
+
+const isCollectionExport = (value: unknown): value is CollectionExport =>
+  record(value) && typeof value.version === 'string' && typeof value.exportedAt === 'string'
+  && likeList(value.likes) && trackList(value.tracks) && playlistList(value.playlists) && trackList(value.history)
+
+export function exportCollections(likes: string[], tracks: Track[], playlists: Playlist[], history: Track[]): string {
+  const data: CollectionExport = { version: '0.2.0', exportedAt: new Date().toISOString(), likes, tracks, playlists, history }
+  return JSON.stringify(data, null, 2)
+}
+
+export function importCollections(json: string): CollectionExport | null {
+  try {
+    const parsed: unknown = JSON.parse(json)
+    return isCollectionExport(parsed) ? parsed : null
+  } catch { return null }
+}
+
+export function getStorageUsage(): { used: number; keys: string[] } {
+  const keys: string[] = []
+  let used = 0
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (key?.startsWith('music-lab-')) {
+        keys.push(key)
+        used += (localStorage.getItem(key) ?? '').length * 2
+      }
+    }
+  } catch { /* storage unavailable */ }
+  return { used, keys }
+}

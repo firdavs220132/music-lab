@@ -11,10 +11,43 @@ The React/TypeScript app can import `musicApi` from `src/api/music.ts`. These ar
 | Artist albums | `artists.albums(mbid, options)` | MusicBrainz releases |
 | Album search/track list | `albums.search(query, options)`, `albums.get(mbid)` | MusicBrainz releases |
 | Album image URL | `artwork.frontUrl(releaseMbid, size)` | Cover Art Archive |
-| Playable song search/details | `audio.search(query, options)`, `audio.get(audiusId)` | Audius |
+| Playable song search/details | `audio.search(query, filters)`, `audio.get(audiusId)` | Audius |
 | Playable artist profiles/tracks | `users.search(query)`, `users.get(id)`, `users.tracks(id)` | Audius |
-| Trending audio | `audio.trending(options)` | Audius |
+| Trending audio | `audio.trending(filters)` | Audius |
 | Stream URL | `audio.streamUrl(audiusId)` | Audius |
+
+## Search filters (v0.2.0)
+
+The `audio.search` and `audio.trending` methods accept optional filters:
+
+| Filter | Type | Description |
+| --- | --- | --- |
+| `genre` | `AudiusGenre` | Filter by genre (e.g. `'Electronic'`, `'Hip-Hop/Rap'`, `'Jazz'`) |
+| `mood` | `AudiusMood` | Filter by mood (e.g. `'Peaceful'`, `'Energizing'`, `'Aggressive'`) |
+| `sort` | `'date' \| 'plays'` | Sort by release date or play count |
+| `limit` | `number` | Results per page (1–100, default 20) |
+| `offset` | `number` | Pagination offset (default 0) |
+
+## Error codes
+
+| HTTP status | Meaning | Recommended action |
+| --- | --- | --- |
+| 400 | Bad request (invalid parameters) | Check query and filter values |
+| 404 | Resource not found | Verify the ID exists |
+| 429 | Rate limited | Wait and retry after a delay |
+| 500 | Server error | Retry after a few seconds |
+| 503 | Service unavailable | Retry after a longer delay |
+| Timeout | No response within 10s | Retry or show offline fallback |
+
+All errors throw `MusicApiError` with an optional `status` property. Network and timeout failures retain native fetch errors.
+
+## Rate limiting
+
+| Provider | Limit | Implementation |
+| --- | --- | --- |
+| MusicBrainz | 1 request/second | Serialized queue with 1.1s minimum interval between starts |
+| Audius | No strict limit | 10s request timeout, debounced search (350ms) |
+| Cover Art Archive | No strict limit | No special handling; image URLs are deterministic |
 
 No API keys or new dependencies are required for the implemented public reads. Use a modern browser with fetch and AbortSignal.timeout. MusicBrainz UUIDs and Audius IDs are separate namespaces: never send one provider's ID to another. MusicBrainz has no audio and its recordings cannot automatically be matched to Audius tracks.
 

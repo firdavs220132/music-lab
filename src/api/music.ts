@@ -5,6 +5,9 @@ export interface Song { id: string; title: string; length?: number; 'artist-cred
 export interface Album { id: string; title: string; date?: string; 'artist-credit'?: Credit[] }
 export interface Page<T> { items: T[]; total: number; offset: number }
 export interface SearchOptions { limit?: number; offset?: number }
+export type AudiusGenre = 'Electronic' | 'Rock' | 'Metal' | 'Alternative' | 'Hip-Hop/Rap' | 'Pop' | 'R&B/Soul' | 'Jazz' | 'Classical' | 'Country' | 'Folk' | 'World' | 'Ambient' | 'Techno' | 'House' | 'Deep House' | 'Drum & Bass' | 'Dubstep' | 'Trap' | 'Other'
+export type AudiusMood = 'Peaceful' | 'Romantic' | 'Sentimental' | 'Tender' | 'Easygoing' | 'Yearning' | 'Sophisticated' | 'Sensual' | 'Cool' | 'Gritty' | 'Melancholy' | 'Serious' | 'Brooding' | 'Fiery' | 'Defiant' | 'Aggressive' | 'Rowdy' | 'Excited' | 'Energizing' | 'Empowering' | 'Stirring' | 'Upbeat' | 'Other'
+export interface SearchFilters extends SearchOptions { genre?: AudiusGenre; mood?: AudiusMood; sort?: 'date' | 'plays' }
 export interface AudiusUser {
   id: string; name: string; handle: string; bio?: string; location?: string;
   follower_count?: number; track_count?: number; profile_picture?: Record<string, string> | null;
@@ -100,8 +103,18 @@ export function createMusicApi(options: { fetch?: typeof fetch; timeoutMs?: numb
       frontUrl: (releaseId: string, size: 250 | 500 | 1200 = 500) => `https://coverartarchive.org/release/${mbid(releaseId)}/front-${size}`,
     },
     audio: {
-      search: (query: string, opts?: SearchOptions) => audius<AudiusTrack[]>('tracks/search', { query: text(query), ...pagination(opts) }),
-      trending: (opts?: SearchOptions) => audius<AudiusTrack[]>('tracks/trending', pagination(opts)),
+      search: (query: string, opts?: SearchFilters) => {
+        const params: Record<string, string> = { query: text(query), ...pagination(opts) }
+        if (opts?.genre) params.genre = opts.genre
+        if (opts?.mood) params.mood = opts.mood
+        if (opts?.sort) params.sort_method = opts.sort === 'plays' ? 'total_plays' : 'release_date'
+        return audius<AudiusTrack[]>('tracks/search', params)
+      },
+      trending: (opts?: SearchFilters) => {
+        const params: Record<string, string> = { ...pagination(opts) }
+        if (opts?.genre) params.genre = opts.genre
+        return audius<AudiusTrack[]>('tracks/trending', params)
+      },
       get: (id: string) => audius<AudiusTrack>(`tracks/${audiusId(id)}`),
       streamUrl: (id: string) => audiusUrl(`tracks/${audiusId(id)}/stream`).href,
     },
