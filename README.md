@@ -45,3 +45,18 @@ Browser tests use installed Google Chrome. If needed, install it with `npx playw
 See [deployment.md](deployment.md) for hosting instructions, [setup-and-testing.md](setup-and-testing.md) for details and [completion.md](completion.md) for the GitHub/Jira work mapping. Provider references are in [api-docs](api-docs/README.md).
 
 Live music requires a working network and provider permission to stream. Offline sample tracks are fictional and have no audio. Collections stay on this browser; accounts and cross-device synchronization are outside this project's scope.
+
+## Versioning
+
+This project follows [Semantic Versioning](https://semver.org/):
+
+- **MAJOR** (X.0.0) — breaking changes
+- **MINOR** (0.X.0) — new features, backward-compatible
+- **PATCH** (0.0.X) — bug fixes, backward-compatible
+
+To release a new version:
+
+1. Update the version in `package.json`
+2. Add an entry in `CHANGELOG.md` under the new version heading
+3. Commit, push via PR, and merge
+4. Create a GitHub release with tag `vX.Y.Z`
